@@ -19,7 +19,7 @@
 .finance-month-picker{position:relative}.finance-month-picker summary{list-style:none;cursor:pointer;min-width:210px;user-select:none}.finance-month-picker summary::-webkit-details-marker{display:none}
 .finance-month-picker-panel{position:absolute;z-index:40;top:calc(100% + 7px);left:0;width:330px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:10px;background:#111923;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 45px rgba(0,0,0,.35)}
 .finance-month-picker-panel .btn.selected{background:var(--accent);color:#0c131b;border-color:var(--accent);font-weight:700}
-@media(max-width:600px){.finance-month-picker-panel{position:fixed;left:12px;right:12px;top:auto;width:auto}.finance-month-picker summary{min-width:180px}}
+@media(max-width:600px){.finance-month-picker-panel{position:fixed;left:12px;right:12px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom, 0px));width:auto;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px - env(safe-area-inset-bottom, 0px));overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;grid-template-columns:repeat(4,minmax(0,1fr));z-index:1000}.finance-month-picker-panel .btn{min-width:0;white-space:normal}.finance-month-picker summary{min-width:180px}}
 .finance-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:18px}
 .finance-kpi{background:linear-gradient(180deg,#151e29,#111821);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:112px}
 .finance-kpi small{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}.finance-kpi b{display:block;font-size:24px;line-height:1.15}.finance-kpi .sub{font-size:12px;color:var(--muted);margin-top:8px}
@@ -1274,6 +1274,7 @@ select.field{max-width:100%}
           <button type="button" class="btn tiny" data-fin-month="11" onclick="toggleFinanceMonth('11')">Nov</button>
           <button type="button" class="btn tiny" data-fin-month="12" onclick="toggleFinanceMonth('12')">Dez</button>
           <div class="tiny muted" style="grid-column:1/-1">Você pode marcar vários meses juntos.</div>
+          <button type="button" class="btn" style="grid-column:1/-1" onclick="document.getElementById('financeMonthPicker').open=false;loadFinance()">Aplicar seleção</button>
         </div>
       </details>
       <button class="btn" onclick="loadFinance()">Atualizar</button>
