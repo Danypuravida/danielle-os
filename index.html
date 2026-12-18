@@ -676,7 +676,7 @@ select.field{max-width:100%}
 <link rel="stylesheet" href="./workspace-theme.css?v=1">
 <link rel="stylesheet" href="./appearance.css?v=2">
 <link rel="stylesheet" href="./team-development.css?v=2">
-</head><body>
+<link rel="stylesheet" href="./therapy.css?v=1"></head><body>
 <div id="authScreen" class="auth-screen">
   <div class="auth-card">
     <div class="brandline">DANIELLE OS • ACESSO PRIVADO</div>
@@ -1663,6 +1663,8 @@ select.field{max-width:100%}
   <iframe id="personalGoalsEmbed" title="Metas pessoais — planejamento 2027" data-src="https://dgs-metas-2027.ingresse-0976.chatgpt.site/" aria-describedby="personalGoalsEmbedHelp" allow="fullscreen" style="display:block;width:100%;height:calc(100dvh - 240px);min-height:560px;border:1px solid var(--line);border-radius:14px;background:var(--panel)"></iframe>
 </section>
 
+<section class="page" data-page="terapia" id="therapyPage"></section>
+
 <section class="page" data-page="mentoria" id="mentorshipPage">
   <h1>Mentoria</h1>
   <p class="lead">Um lugar para transformar cada sessão em desenvolvimento observável: tema → conversa → insight → ação → evidência.</p>
@@ -1787,9 +1789,9 @@ sb.auth.onAuthStateChange((_event, session) => {
 </script>
 
 <script>
-const pages=[['overview','Overview'],['central','Central de desenvolvimento'],['painel','Painel'],['james','James'],['financeiro','Financeiro'],['lista-viagem','Lista viagem'],['metas-pessoais','Metas pessoais'],['mentoria','Mentoria'],['rotina','Hoje'],['todoist','Tarefas'],['reunioes','Reuniões'],['gestao','Gestão'],['reflexao','Decisões'],['senioridade','Resultados'],['desenvolvimento','Desenvolvimento'],['score','Scorecard'],['perfil','Perfil'],['plano','Plano até dezembro'],['coach','Conselheiro IA']];
+const pages=[['overview','Overview'],['central','Central de desenvolvimento'],['painel','Painel'],['james','James'],['financeiro','Financeiro'],['lista-viagem','Lista viagem'],['metas-pessoais','Metas pessoais'],['terapia','Terapia'],['mentoria','Mentoria'],['rotina','Hoje'],['todoist','Tarefas'],['reunioes','Reuniões'],['gestao','Gestão'],['reflexao','Decisões'],['senioridade','Resultados'],['desenvolvimento','Desenvolvimento'],['score','Scorecard'],['perfil','Perfil'],['plano','Plano até dezembro'],['coach','Conselheiro IA']];
 const freehandStartIndex=pages.findIndex(x=>x[0]==='financeiro');
-const nav=document.getElementById('nav');pages.forEach(([id,n],i)=>{let b=document.createElement('button');b.textContent=n;b.dataset.page=id;b.className=i?'':'active';b.onclick=()=>{document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.dataset.page===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');const mc=document.getElementById('managementCockpit');if(mc)mc.style.display=id==='gestao'?'block':'none';if(id==='desenvolvimento')loadDevelopmentGoals();if(id==='reflexao'){loadDecisionRecords();loadDecisionAIHistory();loadCoachingCases()}if(id==='james'){loadJames();loadGoogleStatus();loadSlackStatus();loadJamesTodoist();loadWhatsAppStatus()}if(id==='financeiro')loadFinance();if(id==='lista-viagem')loadTravelList();if(id==='metas-pessoais')loadPersonalGoals();if(id==='mentoria')loadMentorship();if(id==='todoist')loadTodoistTasks();if(id==='reunioes'){ensureMeetingDate();syncMeetingsForSelectedDate(null,true)}if(id==='senioridade'){loadSeniorityEvidence();loadMonthlyReview()}if(id==='overview')loadOverview();if(i>=freehandStartIndex)setTimeout(()=>ensureFreehandBoard(id),40)};nav.appendChild(b)});
+const nav=document.getElementById('nav');pages.forEach(([id,n],i)=>{let b=document.createElement('button');b.textContent=n;b.dataset.page=id;b.className=i?'':'active';b.onclick=()=>{document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.dataset.page===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');const mc=document.getElementById('managementCockpit');if(mc)mc.style.display=id==='gestao'?'block':'none';if(id==='desenvolvimento')loadDevelopmentGoals();if(id==='reflexao'){loadDecisionRecords();loadDecisionAIHistory();loadCoachingCases()}if(id==='james'){loadJames();loadGoogleStatus();loadSlackStatus();loadJamesTodoist();loadWhatsAppStatus()}if(id==='financeiro')loadFinance();if(id==='lista-viagem')loadTravelList();if(id==='metas-pessoais')loadPersonalGoals();if(id==='terapia')loadTherapy();if(id==='mentoria')loadMentorship();if(id==='todoist')loadTodoistTasks();if(id==='reunioes'){ensureMeetingDate();syncMeetingsForSelectedDate(null,true)}if(id==='senioridade'){loadSeniorityEvidence();loadMonthlyReview()}if(id==='overview')loadOverview();if(i>=freehandStartIndex&&id!=='terapia')setTimeout(()=>ensureFreehandBoard(id),40)};nav.appendChild(b)});
 
 function openOSPage(id){
   const btn=document.querySelector(`#nav button[data-page="${id}"]`);
@@ -5438,4 +5440,5 @@ loadJames=async function(syncFinance=true){
 <script src="./team-development.js?v=3"></script>
 <script src="./learning-bank.js?v=4"></script>
 <script src="./focus-workspace.js?v=4"></script>
+<script src="./therapy.js?v=1"></script>
 </body></html>
