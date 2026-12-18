@@ -1655,36 +1655,12 @@ select.field{max-width:100%}
 
 
 <section class="page" data-page="metas-pessoais" id="personalGoalsPage">
-  <h1>Metas pessoais</h1>
-  <p class="lead">Sonhos e metas fora do trabalho, com horizonte claro, próxima ação e acompanhamento do progresso.</p>
-  <div class="growth-grid">
-    <div class="growth-card growth-c5">
-      <h2>Criar meta ou sonho</h2>
-      <div class="row">
-        <select class="field" id="pgKind" style="max-width:150px"><option value="goal">Meta</option><option value="dream">Sonho</option></select>
-        <select class="field" id="pgHorizon" style="flex:1"><option value="weekly">Semanal</option><option value="monthly">Mensal</option><option value="semiannual">Semestral</option><option value="medium">Médio prazo</option><option value="long">Longo prazo</option></select>
-      </div>
-      <input class="field" id="pgTitle" placeholder="Ex.: organizar uma viagem / completar um curso / comprar algo" style="margin-top:9px">
-      <div class="row" style="margin-top:9px">
-        <select class="field" id="pgCategory" style="flex:1"><option value="Pessoal">Pessoal</option><option value="Saúde">Saúde</option><option value="Carreira">Carreira</option><option value="Financeiro">Financeiro</option><option value="Relacionamentos">Relacionamentos</option><option value="Experiências">Experiências</option><option value="Viagem">Viagem</option><option value="Casa">Casa</option><option value="Outro">Outro</option></select>
-        <input class="field" id="pgDate" type="date" style="flex:1">
-      </div>
-      <textarea class="field" id="pgWhy" rows="2" placeholder="Por que isso importa para mim?" style="margin-top:9px"></textarea>
-      <textarea class="field" id="pgNext" rows="2" placeholder="Qual é a próxima ação concreta?" style="margin-top:9px"></textarea>
-      <button class="btn primary" style="margin-top:10px" onclick="createPersonalGoal()">Criar</button>
-    </div>
-    <div class="growth-card growth-c7">
-      <h2>Como usar</h2>
-      <div class="callout">A aba não é uma wishlist parada. Toda meta precisa de <b>próxima ação</b>. Quando avançar, use “Atualizar” para registrar percentual + o que mudou.</div>
-      <div class="finance-health" style="margin-top:12px">
-        <div class="finance-health-item"><b>Curto</b><span>semana • mês • semestre</span></div>
-        <div class="finance-health-item"><b>Médio</b><span>objetivos que pedem construção</span></div>
-        <div class="finance-health-item"><b>Longo</b><span>sonhos e direção de vida</span></div>
-        <div class="finance-health-item"><b>Check-in</b><span>progresso + evidência do avanço</span></div>
-      </div>
-    </div>
-    <div class="growth-card growth-c12"><h2>Minhas metas e sonhos</h2><div id="personalGoalsList" class="growth-list"></div></div>
+  <div class="row" style="justify-content:space-between;gap:16px">
+    <div><h1>Metas pessoais</h1><p class="lead">Seu planejamento de metas para 2027.</p></div>
+    <a class="btn primary" href="https://dgs-metas-2027.ingresse-0976.chatgpt.site/" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none">Abrir em outra aba</a>
   </div>
+  <p class="muted" id="personalGoalsEmbedHelp">Se o site solicitar login ou não carregar aqui, use “Abrir em outra aba” para entrar com o ChatGPT.</p>
+  <iframe id="personalGoalsEmbed" title="Metas pessoais — planejamento 2027" data-src="https://dgs-metas-2027.ingresse-0976.chatgpt.site/" aria-describedby="personalGoalsEmbedHelp" allow="fullscreen" style="display:block;width:100%;height:calc(100dvh - 240px);min-height:560px;border:1px solid var(--line);border-radius:14px;background:var(--panel)"></iframe>
 </section>
 
 <section class="page" data-page="mentoria" id="mentorshipPage">
@@ -4975,12 +4951,8 @@ let personalGoalsCache=[],personalGoalUpdatesCache=[];
 function personalHorizonLabel(h){return ({weekly:'Semanal',monthly:'Mensal',semiannual:'Semestral',medium:'Médio prazo',long:'Longo prazo'})[h]||h}
 async function loadPersonalGoals(){
   if(!currentUserId)return;
-  const [gR,uR]=await Promise.all([
-    sb.from('personal_goals').select('*').eq('user_id',currentUserId).order('status').order('created_at',{ascending:false}),
-    sb.from('personal_goal_updates').select('*').eq('user_id',currentUserId).order('created_at',{ascending:false}).limit(200)
-  ]);
-  if(gR.error||uR.error)return cloudMsg('Metas pessoais: '+(gR.error?.message||uR.error?.message));
-  personalGoalsCache=gR.data||[];personalGoalUpdatesCache=uR.data||[];renderPersonalGoals();
+  const frame=document.getElementById('personalGoalsEmbed');
+  if(frame&&!frame.getAttribute('src'))frame.src=frame.dataset.src;
 }
 function renderPersonalGoals(){
   const el=document.getElementById('personalGoalsList');if(!el)return;
