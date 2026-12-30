@@ -1,0 +1,8 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const {stripTypeScriptTypes}=require('node:module');
+let authOK=true,providerOK=true,sent=0;
+const code=stripTypeScriptTypes(fs.readFileSync('supabase/functions/brain-dump-recognize/index.ts','utf8')).replace(/^import .*;$/m,'').replace('export async','async');
+const ctx={Request,Response,AbortSignal,JSON,createClient:()=>({auth:{getUser:async()=>({data:{user:authOK?{id:'owner'}:null},error:null})}}),fetch:async()=>{sent++;return new Response(JSON.stringify(providerOK?{candidates:[{content:{parts:[{text:JSON.stringify({text:'Pagar conta\n[?]'})}]}}]}:{}),{status:providerOK?200:503});},Deno:{env:{get:n=>({SUPABASE_URL:'https://test.supabase.co',SUPABASE_ANON_KEY:'public',GEMINI_API_KEY:'test-only'})[n]},serve:fn=>{ctx.handler=fn}}};
+vm.runInNewContext(code,ctx);
+const req=(body,token=true)=>new Request('https://test.local/recognize',{method:'POST',headers:token?{Authorization:'Bearer mock'}:{},body:JSON.stringify(body)});
+(async()=>{assert.equal((await ctx.handler(req({} ,false))).status,401);authOK=false;assert.equal((await ctx.handler(req({image:'data:image/png;base64,aGVsbG8='}))).status,401);assert.equal(sent,0);authOK=true;assert.equal((await ctx.handler(req({image:'https://untrusted/image'}))).status,400);let r=await ctx.handler(req({image:'data:image/png;base64,aGVsbG8='}));assert.equal(r.status,200);assert.equal((await r.json()).text,'Pagar conta\n[?]');providerOK=false;assert.equal((await ctx.handler(req({image:'data:image/png;base64,aGVsbG8='}))).status,502);console.log('PASS: OCR authenticates before provider, rejects URLs, returns transcription and reports upstream failure.');})().catch(e=>{console.error(e);process.exit(1)});

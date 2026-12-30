@@ -1,0 +1,22 @@
+name: Brain dump regression
+on:
+  push:
+    paths: ['brain-dump.*', 'native-tasks.js', 'tests/brain-dump*', '.github/workflows/brain-dump.yml']
+  pull_request:
+    paths: ['brain-dump.*', 'native-tasks.js', 'tests/brain-dump*']
+permissions:
+  contents: read
+jobs:
+  brain-dump:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/native-tasks.cjs
+      - run: node tests/brain-dump-edge.cjs
+      - run: node tests/brain-dump.cjs
