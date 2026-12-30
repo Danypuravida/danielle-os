@@ -18,7 +18,8 @@ const {itemsFromText,taskId,validItems}=require('../brain-dump.js');
  assert.equal(await page.locator('.page[data-page="todoist"] > .bd-tabs').count(),1,'brain dump belongs to the task page, not the navigation button');
  assert.equal(await page.locator('#nav .bd-shell').count(),0);
  assert.equal(await page.locator('#bdSection').isVisible(),false,'initial task tab hides brain dump');
- await page.click('#bdTab');await page.click('#bdNew');await page.fill('#bdText','Vender celular\nTenho dúvidas');await page.selectOption('#bdFormat','tasks');assert.equal(await page.locator('.bd-item').count(),2);await page.click('#bdSave');await page.waitForTimeout(200);
+ await page.click('#bdTasksTab');await page.click('#bdTasksTab');
+ await page.click('#bdTab');assert.equal(await page.locator('.fp-shell').isVisible(),false,'repeated active task-tab clicks do not break the switch');await page.click('#bdNew');await page.fill('#bdText','Vender celular\nTenho dúvidas');await page.selectOption('#bdFormat','tasks');assert.equal(await page.locator('.bd-item').count(),2);await page.click('#bdSave');await page.waitForTimeout(200);
  await page.locator('[data-task]').first().click();await page.waitForSelector('#ntEditor[open]');assert.equal(await page.inputValue('#ntContent'),'Vender celular');assert.equal(await page.inputValue('#ntDue'),'');await page.click('#ntSave');await page.waitForTimeout(250);assert.equal(await page.evaluate(()=>records.os_tasks.length),1);
  await page.locator('[data-task]').first().click();await page.waitForSelector('#ntEditor[open]');await page.click('#ntSave');await page.waitForTimeout(150);assert.equal(await page.evaluate(()=>records.os_tasks.length),1,'repeat uses same task');
  for(const format of ['mind','sticky','bullet','text','free']){await page.selectOption('#bdFormat',format);if(format!=='free')assert.equal(await page.locator('.bd-item').count(),2);}
