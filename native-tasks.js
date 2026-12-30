@@ -60,7 +60,7 @@
  const service=makeService(()=>sb,getOwner);
  const state={owner:null,data:null,view:'all',list:null,editing:null,listEditing:null,saving:false,request:0};
  const el=id=>document.getElementById(id);
- const api={call:service.call,render,openEditor};window.NativeTasks=api;
+ const api={call:service.call,render,openEditor,openDraft:async draft=>{await refresh();const task=state.data?.records.find(t=>t.id===draft.id);openEditor(task?task.id:null,draft);}};window.NativeTasks=api;
  function status(text){const node=el('ntStatus');if(node)node.textContent=text;}
  function currentRows(){
   const data=state.data;if(!data)return [];const query=(el('ntSearch')?.value||'').trim().toLocaleLowerCase('pt-BR'),today=day();
@@ -89,11 +89,11 @@
   }).join(''):'<div class="nt-empty"><strong>'+(state.view==='completed'?'Suas tarefas concluídas ficam aqui':state.view==='archived'?'Nenhuma tarefa arquivada':'Uma lista que começa com você')+'</strong><p>'+(state.view==='completed'?'Marcou como concluída? Ela continua salva e pode ser reaberta.':state.view==='archived'?'Arquivar tira a tarefa da rotina e permite restaurá-la depois.':'Crie uma tarefa ou uma lista. Só entra aqui o que você registrar no Danielle OS.')+'</p><button class="fp-btn fp-primary" data-nt-action="new">＋ Nova tarefa</button></div>';
  }
  async function refresh(){const owner=getOwner(),request=++state.request;try{const data=await todoistCall({action:'list'});if(owner===getOwner()&&request===state.request){render(data);status('Salvo na sua conta do Danielle OS.');}}catch(error){status(error.message);}}
- async function afterWrite(){await Promise.allSettled([loadTodoistTasks(),loadJamesTodoist()]);await refresh();}
- function openEditor(id=null){
+ async function afterWrite(){await Promise.allSettled([loadTodoistTasks(),loadJamesTodoist()]);await refresh();window.dispatchEvent(new Event('native-tasks-saved'));}
+ function openEditor(id=null,draft=null){
   if(!getOwner()||state.saving)return;const task=id?state.data?.records.find(t=>t.id===id):null;if(id&&!task)return;
-  state.editorOwner=getOwner();state.editing=id||crypto.randomUUID();el('ntForm').reset();el('ntEditorTitle').textContent=task?'Editar tarefa':'Nova tarefa';
-  el('ntContent').value=task?.content||'';el('ntDescription').value=task?.description||'';el('ntDue').value=task?task.due_date||'':el('fpDay')?.value||day();el('ntPriority').value=task?.priority||1;
+  state.editorOwner=getOwner();state.editing=id||draft?.id||crypto.randomUUID();el('ntForm').reset();el('ntEditorTitle').textContent=task?'Editar tarefa':'Nova tarefa';
+  el('ntContent').value=task?.content||draft?.content||'';el('ntDescription').value=task?.description||draft?.description||'';el('ntDue').value=task?task.due_date||'':draft?'':el('fpDay')?.value||day();el('ntPriority').value=task?.priority||1;
   const lists=state.data?.lists||[];el('ntList').innerHTML='<option value="">Caixa de entrada</option>'+lists.filter(l=>!l.archived_at||l.id===task?.list_id).map(l=>'<option value="'+escape(l.id)+'">'+escape(l.name)+'</option>').join('');el('ntList').value=task?.list_id||(state.list&&state.list!=='inbox'?state.list:'');el('ntEditorStatus').textContent='';el('ntEditor').showModal();
  }
  function openList(id=null){if(state.saving||!getOwner())return;state.listOwner=getOwner();state.listEditing=id||crypto.randomUUID();el('ntListName').value=state.data?.lists.find(l=>l.id===id)?.name||'';el('ntListEditorTitle').textContent=id?'Editar lista':'Nova lista';el('ntArchiveList').hidden=!id;el('ntListStatus').textContent='';el('ntListEditor').showModal();}
@@ -122,3 +122,4 @@
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })();
+

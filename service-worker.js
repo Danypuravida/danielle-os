@@ -1,4 +1,4 @@
-const CACHE_NAME = 'danielle-os-v1-1-52';
+const CACHE_NAME = 'danielle-os-v1-1-53';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,9 @@ const CORE_ASSETS = [
   './team-development.css?v=2',
   './basic-triage.mjs?v=1',
   './development-workspaces.css?v=1',
-  './native-tasks.js?v=1',
+  './native-tasks.js?v=2',
+  './brain-dump.js?v=1',
+  './brain-dump.css?v=1',
   './native-tasks.css?v=1',
   './focus-workspace.css?v=1',
   './focus-workspace.js?v=4',
